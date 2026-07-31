@@ -1,0 +1,40 @@
+{
+  "log": {
+    "loglevel": "__LOG_LEVEL__"
+  },
+  "inbounds": [
+    {
+      "port": "PORT_PLACEHOLDER",
+      "protocol": "vless",
+      "settings": {
+        "clients": [
+          {
+            "id": "__UUID__"
+          }
+        ],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "tlsSettings": {
+          "certificates": [
+            {
+              "certificateFile": "__CERT_FILE__",
+              "keyFile": "__KEY_FILE__"
+            }
+          ]
+        },
+        "wsSettings": {
+          "path": "__WS_PATH__"
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    }
+  ]
+}
