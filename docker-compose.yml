@@ -16,8 +16,7 @@ services:
       XRAY_LOG_LEVEL: warning
     labels:
       - "traefik.enable=true"
-      # Create a TCP router that matches the SNI of your zero-rated domain
-      - "traefik.tcp.routers.xray-tunnel.rule=HostSNI(`${TLS_CN:-youtube.com}`)"
+      - "traefik.tcp.routers.xray-tunnel.rule=HostSNI(`youtube.com`)"
       # Route it through the https entrypoint (port 443)
       - "traefik.tcp.routers.xray-tunnel.entrypoints=https"
       # Crucial: tell Traefik NOT to terminate TLS, but pass it raw to the container
