@@ -22,8 +22,18 @@ fi
 # ── Generate self-signed TLS cert (if not already present) ─────────
 mkdir -p "$CERT_DIR"
 
-CERT_CN="${TLS_CN:-digital.gov.eg}"
+CERT_CN="${TLS_CN:-x.com}"
 CERT_DAYS="${TLS_DAYS:-365}"
+
+# Regenerate if the cert is missing or was issued for a different CN
+if [ -f "$CERT_DIR/cert.pem" ] && [ -f "$CERT_DIR/key.pem" ]; then
+  EXISTING_CN=$(openssl x509 -in "$CERT_DIR/cert.pem" -noout -subject -nameopt multiline 2>/dev/null \
+    | sed -n 's/^ *commonName *= *//p')
+  if [ "$EXISTING_CN" != "$CERT_CN" ]; then
+    echo "Existing certificate CN ($EXISTING_CN) differs from TLS_CN ($CERT_CN), regenerating..."
+    rm -f "$CERT_DIR/cert.pem" "$CERT_DIR/key.pem"
+  fi
+fi
 
 if [ ! -f "$CERT_DIR/cert.pem" ] || [ ! -f "$CERT_DIR/key.pem" ]; then
   echo "Generating self-signed TLS certificate (CN=$CERT_CN, valid $CERT_DAYS days)..."
@@ -31,10 +41,11 @@ if [ ! -f "$CERT_DIR/cert.pem" ] || [ ! -f "$CERT_DIR/key.pem" ]; then
     -keyout "$CERT_DIR/key.pem" \
     -out "$CERT_DIR/cert.pem" \
     -days "$CERT_DAYS" -nodes \
-    -subj "/CN=$CERT_CN" 2>/dev/null
+    -subj "/CN=$CERT_CN" \
+    -addext "subjectAltName=DNS:$CERT_CN" 2>/dev/null
   echo "TLS certificate generated."
 else
-  echo "TLS certificate already exists, skipping generation."
+  echo "TLS certificate already exists for CN=$CERT_CN, skipping generation."
 fi
 
 # ── Build Xray config from template ───────────────────────────────
