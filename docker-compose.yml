@@ -17,7 +17,9 @@ services:
       XRAY_LOG_LEVEL: ${XRAY_LOG_LEVEL:-warning}
     labels:
       - "traefik.enable=true"
-      - "traefik.tcp.routers.xray-tunnel.rule=HostSNI(`${TLS_CN:-x.com}`)"
+      # Route any SNI in SNI_ALLOWED_DOMAINS (and its subdomains) to Xray. The client picks
+      # the domain (sni=...), no redeploy needed. Other sites on Traefik are not touched.
+      - "traefik.tcp.routers.xray-tunnel.rule=HostSNIRegexp(`(^|[.])(${SNI_ALLOWED_DOMAINS:-youtube[.]com|youtu[.]be|googlevideo[.]com|ytimg[.]com|ggpht[.]com|youtube-nocookie[.]com|facebook[.]com|fb[.]com|fbcdn[.]net|facebook[.]net|fbsbx[.]com|fb[.]watch|instagram[.]com|cdninstagram[.]com|twitter[.]com|x[.]com|twimg[.]com|t[.]co|primevideo[.]com|amazonvideo[.]com|aiv-cdn[.]net|pv-cdn[.]net|media-amazon[.]com|atv-ps[.]amazon[.]com|tv[.]apple[.]com|itunes[.]apple[.]com|mzstatic[.]com|aaplimg[.]com|shahid[.]net|shahid[.]mbc[.]net|mbc[.]net|shahid[.]com|osnplus[.]com|osn[.]com|snapchat[.]com|sc-cdn[.]net|snap[.]com|sc-gw[.]com|snapkit[.]com})`)"
       # Route it through the Traefik entrypoint (default: https on port 443)
       - "traefik.tcp.routers.xray-tunnel.entrypoints=${TRAEFIK_ENTRYPOINT:-https}"
       # Crucial: tell Traefik NOT to terminate TLS, but pass it raw to the container
